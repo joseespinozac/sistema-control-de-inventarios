@@ -1,0 +1,149 @@
+<form [formGroup]="editProductForm" class="flex flex-col gap-4 w-full">
+    <!-- PRODUCTO -->
+    <p-card header="Producto">
+        <div class="flex flex-col gap-2">
+            <div class="flex flex-col gap-1">
+                <label for="name">Nombre de producto *</label>
+                <input pInputText type="text" id="name" [required]="true" placeholder="Nombre del producto"
+                    formControlName="name" [invalid]="isInvalid('name')" />
+                @if (isInvalid('name')) {
+                <p-message severity="error" size="small" variant="simple">Se requiere nombre del producto.</p-message>
+                }
+            </div>
+            <div class="flex flex-col gap-1">
+                <label for="description">Descripción del producto</label>
+                <textarea pTextarea [autoResize]="false" rows="5" id="description"
+                    placeholder="Descripcion del producto" formControlName="description"
+                    [invalid]="isInvalid('description')"></textarea>
+            </div>
+        </div>
+    </p-card>
+
+    <p-card header="Imagenes">
+        <div class="flex flex-col gap-2">
+            @if(fileLimitExceeded) {
+            <p-message severity="error" variant="outlined">Has excedido el limite de imagenes, por favor elimina alguna
+                imagen existente o
+                reduce el numero de imagenes a añadir. <br /> (Maximo 5 imagenes por producto)</p-message>
+            }
+            <div class="flex flex-row">
+                <div *ngFor="let img of existingImages; let i = index"
+                    class="mr-4 mb-4 flex flex-col gap-2 items-center">
+                    <p-image [src]="img.url" [alt]="product.name" [preview]="true" [appendTo]="'body'"
+                        class="w-32 h-32 object-cover rounded-border border border-surface" />
+                    @if (!img.isRemoved) {
+                    <p-button [rounded]="true" icon="pi pi-times" size="small" severity="danger"
+                        (onClick)="markImageAsRemoved(i)"></p-button>
+                    }
+                    @if (img.isRemoved) {
+                    <p-button [rounded]="true" icon="pi pi-undo" size="small" severity="info"
+                        (onClick)="undoRemoveImage(i)"></p-button>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </p-card>
+
+    <p-card header="Añadir imagenes">
+        <app-file-uploader [onFilesSelected]="handleSelectedFiles"></app-file-uploader>
+    </p-card>
+
+
+    <!-- INVENTARIO -->
+    <p-card header="Inventario">
+        <div class="flex flex-col gap-2">
+            <div class="flex flex-col gap-1">
+                <label for="unitQty">Presentación del producto *</label>
+                <div class="flex">
+                    <p-inputnumber id="unitQty" mode="decimal" placeholder="Cantidad " class="w-1/4 mr-1"
+                        formControlName="unitQty" [invalid]="isInvalid('unitQty')" />
+                    <p-select [options]="measureUnitOptions$ | async" formControlName="measureUnit" optionLabel="name"
+                        optionValue="value" placeholder="Seleccionar..." class="w-1/5"
+                        [invalid]="isInvalid('measureUnit')" />
+                </div>
+                @if (isInvalid('unitQty')) {
+                <p-message severity="error" size="small" variant="simple">Se requiere cantidad por unidad.</p-message>
+                }
+                @if (isInvalid('measureUnit')) {
+                <p-message severity="error" size="small" variant="simple">Se requiere una medida para el
+                    producto.</p-message>
+                }
+            </div>
+            <div class="flex flex-col gap-1">
+                <label for="stock">Cantidad en existencia *</label>
+                <p-inputnumber id="stock" mode="decimal" placeholder="Existencias" class="w-1/4 mr-1"
+                    formControlName="stock" [invalid]="isInvalid('stock')" />
+                @if (isInvalid('stock')) {
+                <p-message severity="error" size="small" variant="simple">Se requiere cantidad en
+                    existencia.</p-message>
+                }
+            </div>
+
+        </div>
+
+    </p-card>
+
+    <!-- PRECIO -->
+    <p-card header="Precio">
+        <div class="flex flex-col gap-1">
+            <label for="currentPrice">Precio del producto *</label>
+            <p-inputgroup class="w-1/4! mr-1">
+                <p-inputnumber id="currentPrice" mode="currency" currency="MXN" placeholder="Existencias"
+                    formControlName="currentPrice" [invalid]="isInvalid('currentPrice')" [minFractionDigits]="2" />
+                <p-inputgroup-addon>MXN</p-inputgroup-addon>
+            </p-inputgroup>
+
+            @if (isInvalid('currentPrice')) {
+            <p-message severity="error" size="small" variant="simple">Se requiere precio de producto.</p-message>
+            }
+        </div>
+    </p-card>
+
+    <!-- IDENTIFICADORES -->
+    <p-card header="Identficadores">
+        <div class="flex flex-col gap-1">
+            <label>SKU y codigo de barras</label>
+            <div class="flex">
+                <input pInputText type="text" id="sku" placeholder="SKU" class="w-1/4 mr-1" formControlName="sku" />
+
+                <input pInputText type="text" id="barcode" placeholder="Codigo de barras" class="w-1/4 mr-1"
+                    formControlName="barcode" />
+            </div>
+        </div>
+    </p-card>
+
+    <!-- CLASIFICACION -->
+    <p-card header="Clasificación">
+        <div class="flex flex-col gap-1">
+            <div class="flex">
+                <div class="flex flex-col gap-1 w-1/4 mr-1">
+                    <label for="brand">Marca del producto</label>
+                    <p-select [options]="brandOptions$ | async" formControlName="brand" optionLabel="name"
+                        optionValue="value" placeholder="Seleccionar marca..." />
+                </div>
+                <div class="flex flex-col gap-1 w-1/4">
+                    <label for="category">Categoria *</label>
+                    <p-select [options]="categoryOptions$ | async" formControlName="category" optionLabel="name"
+                        optionValue="value" [invalid]="isInvalid('category')" placeholder="Seleccionar categoria..." />
+                    @if (isInvalid('category')) {
+                    <p-message severity="error" size="small" variant="simple">Se requiere seleccionar una
+                        categoria.</p-message>
+                    }
+                </div>
+            </div>
+        </div>
+    </p-card>
+
+</form>
+
+
+
+<div class="flex justify-end gap-4 mt-4">
+    @if (editProductForm.invalid) {
+    <p-message severity="error" variant="outlined">Hay errores en el formulario, por favor revisa antes de
+        continuar.</p-message>
+    }
+    <p-button label="Cancelar" [text]="true" severity="secondary" (onClick)="closeDialog()" />
+    <p-button label="Guardar" severity="success" [disabled]="isSaveDisabled" (onClick)="onSave()" />
+</div>

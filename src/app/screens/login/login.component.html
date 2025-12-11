@@ -1,0 +1,36 @@
+<div class="login-container">
+  <div class="login-card">
+    <h2>Sistema control de Inventario y Ventas</h2>
+    <form [formGroup]="fg" (ngSubmit)="login()">
+      <div class="p-field">
+        <label for="email">Email</label>
+        <input id="email" type="text" pInputText formControlName="email" />
+        @if (fg.get('email')?.invalid && fg.get('email')?.touched) {
+        <div class="p-error">
+          @if (fg.get('email')?.errors?.['required']) {
+          <small>Email is required.</small>
+          }
+          @if (fg.get('email')?.errors?.['email']) {
+          <small>Invalid email format.</small>
+          }
+        </div>
+        }
+      </div>
+      <div class="p-field">
+        <label for="password">Password</label>
+        <input id="password" type="password" pPassword [feedback]="false" formControlName="password" />
+        @if (fg.get('password')?.invalid && fg.get('password')?.touched) {
+        <div class="p-error">
+          @if (fg.get('password')?.errors?.['required']) {
+          <small>Password is required.</small>
+          }
+          @if (fg.get('password')?.errors?.['minlength']) {
+          <small>Password must be at least 8 characters long.</small>
+          }
+        </div>
+        }
+      </div>
+      <button pButton type="submit" label="Login" [disabled]="fg.invalid"></button>
+    </form>
+  </div>
+</div>
